@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify_AI — Verify Certificate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/static/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="bg-surface text-on-surface font-body paper-grain antialiased">
+  <div class="min-h-[1024px] flex flex-col">
+
+    <!-- Public Header -->
+    <header class="max-w-[1120px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-sm bg-warm-orange inline-block" aria-hidden="true"></span>
+        <span class="font-headline text-headline-sm text-on-surface">Certify_AI</span>
+      </a>
+      <div class="flex items-center gap-4">
+        <span class="font-label text-label-md text-muted hidden sm:inline">Public Verification Portal</span>
+        <a href="/app" class="rounded-full bg-ink-black text-on-ink-black px-4 py-2 font-label text-label-md hover:opacity-90">
+          Open App ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Verification Content -->
+    <main class="flex-1 max-w-[1120px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <div class="flex flex-col gap-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-warm-orange rounded-sm" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-muted uppercase tracking-wider">Instant QR &amp; ID Lookup</span>
+        </div>
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface">Verify a Certificate</h1>
+        <p class="text-body-lg text-muted">Scan a QR code, upload a certificate file, or enter the Certificate ID printed at the bottom corner.</p>
+      </div>
+
+      <!-- Lookup Bar + QR Upload -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <div class="lg:col-span-7 rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <label for="cert-id-input" class="font-label text-label-md text-on-surface">Certificate ID</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="cert-id-input" type="text" value="CERT-2026-8492" placeholder="e.g. CERT-2026-8492" class="flex-1 rounded-full border border-outline-variant bg-surface px-5 py-3 text-body-md text-on-surface font-label tabular-nums focus:border-cobalt-blue focus:ring-2 focus:ring-primary-container focus:outline-none">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-warm-orange text-on-warm-orange px-6 py-3 font-label text-label-lg shrink-0 transition-transform duration-state-change hover:-translate-y-0.5">
+              <span data-design-text-token="label-lg">Verify Now</span>
+            </button>
+          </div>
+          <span class="text-body-sm text-muted">Tip: Try CERT-2026-8492 or scan the QR on any Certify_AI PDF.</span>
+        </div>
+
+        <div class="lg:col-span-5 rounded-xl bg-surface border-2 border-dashed border-outline-variant p-gutter-lg flex items-center gap-gutter-md hover:border-cobalt-blue transition-colors duration-state-change cursor-pointer">
+          <div class="w-14 h-14 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">qr_code_scanner</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-headline-sm text-on-surface">Scan or drop QR image</span>
+            <span class="text-body-sm text-muted">Upload PNG, JPG, or PDF to read its embedded verification code.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verified Result Card + Thumbs Up Character -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+        <article class="lg:col-span-8 rounded-xl bg-surface border-2 border-ink-black p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-gutter-md border-b border-outline-variant">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-muted uppercase tracking-wider">Certificate Record</span>
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">CERT-2026-8492</span>
+            </div>
+
+            <!-- Green Verified Stamp -->
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-2 rounded-full bg-success-container text-on-success-container border-2 border-success px-4 py-1.5 font-headline text-headline-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="headline-sm">Verified ✓</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-muted">Recipient Name</span>
+              <span class="font-headline text-headline-md text-cobalt-blue">Ananya Patel</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-muted">Event</span>
+              <span class="font-headline text-headline-sm text-on-surface">TechFest Hackathon 2026</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-muted">Issue Date</span>
+              <span class="text-body-lg text-on-surface tabular-nums">10 Dec 2026</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-muted">Issuer</span>
+              <span class="text-body-lg text-on-surface">IIT Bombay Coding Club</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Illustrated Character Giving Thumbs Up -->
+        <div class="lg:col-span-4 flex flex-col items-center text-center gap-3">
+          <div class="rounded-xl bg-surface-container-low border border-outline-variant px-4 py-2">
+            <span class="font-script text-script-lg text-cobalt-blue">“100% authentic!”</span>
+          </div>
+          <img src="/static/img/mascot-thumbsup.png" alt="Guide character giving a cheerful thumbs up" class="w-56 h-56 rounded-xl object-cover border border-outline-variant">
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>
+

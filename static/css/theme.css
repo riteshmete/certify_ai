@@ -1,0 +1,10 @@
+.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .paper-grain {
+      background-image: radial-gradient(rgba(26, 26, 26, 0.045) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+/* The "hidden" attribute must win over Tailwind classes like "flex" */
+[hidden] {
+  display: none !important;
+}

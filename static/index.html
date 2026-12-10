@@ -1,80 +1,312 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certify – Bulk Certificate Generator</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify_AI — Bulk AI Certificate Generator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/static/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
 </head>
-<body>
-    <h1>Certify</h1>
-    <p class="subtitle">Generate certificates in bulk from one template and a CSV of names.</p>
+<body class="bg-surface text-on-surface font-body paper-grain antialiased">
+  <div class="min-h-[1024px] flex flex-col">
 
-    <!-- Error box: hidden until app.js shows a message -->
-    <div id="errorBox" class="error" hidden></div>
+    <!-- HERO SECTION -->
+    <header class="p-gutter-md md:p-gutter-lg max-w-[1328px] w-full mx-auto">
+      <div class="rounded-xl bg-primary-container text-on-primary-container border border-cobalt-blue/15 p-gutter-lg md:p-gutter-xl flex flex-col justify-between min-h-[580px] md:min-h-[640px] relative overflow-hidden">
+        <!-- Subtle risograph corner accent -->
+        <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-cobalt-blue/10 pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute right-12 bottom-24 w-44 h-44 rounded-full bg-warm-orange/20 pointer-events-none" aria-hidden="true"></div>
 
-    <form id="certForm">
-        <div class="layout">
+        <!-- Sticky Pill Navbar inside Hero -->
+        <nav class="sticky top-4 z-30 flex items-center justify-between gap-4 rounded-full bg-surface text-on-surface border border-outline-variant px-4 py-2.5 md:px-6" aria-label="Primary">
+          <a href="/" class="flex items-center gap-2.5 shrink-0">
+            <span class="w-3 h-3 rounded-sm bg-cobalt-blue inline-block" aria-hidden="true"></span>
+            <span class="font-headline text-headline-sm text-on-surface tracking-tight">Certify_AI</span>
+          </a>
 
-            <!-- Left: settings. Each "name" must match a parameter in FastAPI's /save -->
-            <div class="panel">
-                <label>Template image
-                    <input type="file" id="templateInput" name="template" accept="image/*" required>
-                </label>
+          <div class="hidden md:flex items-center gap-6">
+            <a href="/" class="font-label text-label-lg text-on-surface hover:text-cobalt-blue transition-colors duration-state-change">Home</a>
+            <a href="#how-it-works" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change">How it works</a>
+            <a href="#features" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change">Features</a>
+            <a href="/verify" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change">Verify</a>
+            <a href="/docs" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change">Docs</a>
+          </div>
 
-                <label>Names (CSV file)
-                    <input type="file" name="csv" accept=".csv" required>
-                </label>
+          <a href="/app" class="inline-flex items-center gap-1.5 rounded-full bg-cobalt-blue text-on-cobalt-blue px-4 py-2 font-label text-label-md md:text-label-lg shrink-0 transition-transform duration-state-change hover:-translate-y-0.5">
+            <span>Try it free ↗</span>
+          </a>
+        </nav>
 
-                <label>Font
-                    <select name="font">
-                        <option value="Times New Roman" selected>Times New Roman</option>
-                        <option value="Arial">Arial</option>
-                        <option value="Georgia">Georgia</option>
-                        <option value="Great Vibes">Great Vibes</option>
-                        <option value="Alex Brush">Alex Brush</option>
-                        <option value="Allura">Allura</option>
-                        <option value="Dancing Script">Dancing Script</option>
-                        <option value="Playfair Display">Playfair Display</option>
-                        <option value="Cinzel">Cinzel</option>
-                        <option value="Montserrat">Montserrat</option>
-                        <option value="Courier New">Courier New</option>
-                        <option value="Verdana">Verdana</option>
-                        <option value="Trebuchet MS">Trebuchet MS</option>
-                        <option value="Impact">Impact</option>
-                        <option value="Noto Sans Devanagari">Noto Sans Devanagari (मराठी / हिंदी)</option>
-                    </select>
-                </label>
-
-                <label>Font size
-                    <input type="number" name="fontSize" value="40" min="1" max="200" required>
-                </label>
-
-                <div class="row">
-                    <label class="inline"><input type="checkbox" name="bold" value="true"> Bold</label>
-                    <label class="inline"><input type="checkbox" name="italic" value="true"> Italic</label>
-                    <label class="inline">Colour <input type="color" name="fontColor" value="#000000"></label>
-                </div>
-
-                <!-- Filled in by app.js when you click on the image -->
-                <input type="hidden" id="nameX" name="nameX">
-                <input type="hidden" id="nameY" name="nameY">
-                <p>Name position: <strong id="positionText">click on the image</strong></p>
-
-                <button type="submit" id="submitBtn">Generate Certificates</button>
+        <!-- Hero Main Copy -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end my-auto py-gutter-xl relative z-10">
+          <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+            <div class="inline-flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-warm-orange rounded-sm inline-block" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-on-primary-container uppercase tracking-wider">AI Certificate Generator</span>
             </div>
+            <h1 class="font-headline text-display-xl-mobile md:text-display-xl text-on-primary-container text-balance">
+              Hundreds of certificates. One click. Zero copy-paste.
+            </h1>
+          </div>
 
-            <!-- Right: preview. Click on the image to choose where the name goes -->
-            <div class="panel">
-                <div class="preview">
-                    <img id="preview" alt="Upload a template to see it here" hidden>
-                    <div id="marker" class="marker" hidden></div>
-                </div>
+          <div class="lg:col-span-4 flex flex-col gap-gutter-md lg:pb-2">
+            <p class="text-body-md md:text-body-lg text-on-primary-container text-pretty">
+              Upload any certificate design, drop in your recipient spreadsheet, and let AI personalise, generate, and email every QR-verified certificate.
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="/app" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 rounded-full bg-cobalt-blue text-on-cobalt-blue px-5 py-3 font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                <span data-design-text-token="label-lg">Generate Certificates ↗</span>
+              </a>
+              <a href="/verify" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 rounded-full border border-cobalt-blue/30 bg-surface text-on-surface px-5 py-3 font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                <span data-design-text-token="label-lg">Verify a Certificate ↗</span>
+              </a>
             </div>
-
+          </div>
         </div>
-    </form>
 
-    <script src="/static/js/app.js"></script>
-</body>
-</html>
+        <!-- Bottom Edge Labels -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-gutter-md border-t border-cobalt-blue/20 text-cobalt-blue relative z-10">
+          <span class="font-script text-script-md text-cobalt-blue">+ Upload</span>
+          <span class="font-script text-script-md text-cobalt-blue">+ Personalise</span>
+          <span class="font-script text-script-md text-cobalt-blue">+ Deliver</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- USE-CASE BADGE STRIP -->
+    <section class="max-w-[1328px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-md" aria-label="Use cases">
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-container-low border border-outline-variant px-gutter-lg py-gutter-md">
+        <span class="font-label text-label-md text-muted uppercase tracking-wider">Built for every cohort</span>
+        <div class="flex flex-wrap items-center gap-3 md:gap-6">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline-variant px-3.5 py-1.5 font-label text-label-md text-on-surface">
+            <span class="w-2 h-2 rounded-full bg-cobalt-blue" aria-hidden="true"></span>
+            College Fests
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline-variant px-3.5 py-1.5 font-label text-label-md text-on-surface">
+            <span class="w-2 h-2 rounded-full bg-warm-orange" aria-hidden="true"></span>
+            Workshops
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline-variant px-3.5 py-1.5 font-label text-label-md text-on-surface">
+            <span class="w-2 h-2 rounded-full bg-hot-pink" aria-hidden="true"></span>
+            Hackathons
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline-variant px-3.5 py-1.5 font-label text-label-md text-on-surface">
+            <span class="w-2 h-2 rounded-full bg-cobalt-blue" aria-hidden="true"></span>
+            Webinars
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline-variant px-3.5 py-1.5 font-label text-label-md text-on-surface">
+            <span class="w-2 h-2 rounded-full bg-warm-orange" aria-hidden="true"></span>
+            Bootcamps
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHO WE ARE STATEMENT -->
+    <section class="max-w-[1328px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl md:py-section">
+      <div class="flex items-center gap-2 mb-gutter-md">
+        <span class="w-2.5 h-2.5 bg-warm-orange rounded-sm inline-block" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-muted uppercase tracking-wider">Who we are</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end">
+        <h2 class="lg:col-span-9 font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+          We turn a spreadsheet of names <span class="text-outline">into verified certificates in minutes.</span>
+        </h2>
+        <div class="lg:col-span-3 flex lg:justify-end">
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface underline underline-offset-4 decoration-2 decoration-cobalt-blue hover:text-cobalt-blue transition-colors duration-state-change">
+            → HOW IT WORKS
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS: HORIZONTAL SCROLLING ILLUSTRATED CARDS -->
+    <section id="how-it-works" class="max-w-[1328px] w-full mx-auto px-gutter-md md:px-gutter-lg pt-gutter-sm pb-gutter-xl">
+      <div class="flex items-center justify-between gap-4 mb-gutter-md">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-warm-orange rounded-sm inline-block" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-muted uppercase tracking-wider">HOW IT WORKS</span>
+        </div>
+        <span class="font-script text-script-md text-cobalt-blue">4 easy steps</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+
+        <!-- Step 01 -->
+        <article class="rounded-xl bg-surface-container-low border border-outline-variant p-3.5 flex flex-col justify-between gap-3 transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+          <div class="flex flex-col gap-2.5">
+            <div class="rounded-md bg-surface border border-outline-variant px-3 py-1.5">
+              <p class="font-script text-script-md text-cobalt-blue leading-tight">“Drop your PNG or JPG right here!”</p>
+            </div>
+            <img src="/static/img/mascot-template.png" alt="Hand-drawn crayon illustration of the mustache man in a blue cap holding up a blank certificate" class="w-full h-[180px] object-contain bg-surface rounded-md border border-outline-variant">
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-script text-[28px] leading-none text-cobalt-blue tabular-nums">01</span>
+              <span class="font-label text-label-sm text-muted uppercase">STEP ONE</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Upload your template</h3>
+            <p class="text-body-sm text-muted">Start from Canva, Figma, or any certificate image.</p>
+          </div>
+        </article>
+
+        <!-- Step 02 -->
+        <article class="rounded-xl bg-surface-container-low border border-outline-variant p-3.5 flex flex-col justify-between gap-3 transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+          <div class="flex flex-col gap-2.5">
+            <div class="rounded-md bg-surface border border-outline-variant px-3 py-1.5">
+              <p class="font-script text-script-md text-cobalt-blue leading-tight">“Tap once to pin {name} in place!”</p>
+            </div>
+            <img src="/static/img/mascot-pointing.png" alt="Hand-drawn crayon illustration of the mustache man in a blue cap pointing at a certificate" class="w-full h-[180px] object-contain bg-surface rounded-md border border-outline-variant">
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-script text-[28px] leading-none text-cobalt-blue tabular-nums">02</span>
+              <span class="font-label text-label-sm text-muted uppercase">STEP TWO</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Click where the name goes</h3>
+            <p class="text-body-sm text-muted">Click on your template to place the name, then pick font &amp; colour.</p>
+          </div>
+        </article>
+
+        <!-- Step 03 -->
+        <article class="rounded-xl bg-surface-container-low border border-outline-variant p-3.5 flex flex-col justify-between gap-3 transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+          <div class="flex flex-col gap-2.5">
+            <div class="rounded-md bg-surface border border-outline-variant px-3 py-1.5">
+              <p class="font-script text-script-md text-cobalt-blue leading-tight">“Messy columns? I’ll sort them out.”</p>
+            </div>
+            <img src="/static/img/mascot-spreadsheet.png" alt="Hand-drawn crayon illustration of the mustache man in a blue cap holding a big spreadsheet" class="w-full h-[180px] object-contain bg-surface rounded-md border border-outline-variant">
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-script text-[28px] leading-none text-cobalt-blue tabular-nums">03</span>
+              <span class="font-label text-label-sm text-muted uppercase">STEP THREE</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Drop in your CSV/Excel</h3>
+            <p class="text-body-sm text-muted">Import hundreds of names and emails in one drag.</p>
+          </div>
+        </article>
+
+        <!-- Step 04 -->
+        <article class="rounded-xl bg-surface-container-low border border-outline-variant p-3.5 flex flex-col justify-between gap-3 transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+          <div class="flex flex-col gap-2.5">
+            <div class="rounded-md bg-surface border border-outline-variant px-3 py-1.5">
+              <p class="font-script text-script-md text-cobalt-blue leading-tight">“Whoosh! Straight to their inbox.”</p>
+            </div>
+            <img src="/static/img/mascot-email.png" onerror="this.onerror=null; this.src='/static/img/mascot-template.png'" alt="Hand-drawn crayon illustration of the mustache man in a blue cap throwing a certificate paper airplane with small envelopes flying" class="w-full h-[180px] object-contain bg-surface rounded-md border border-outline-variant">
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-script text-[28px] leading-none text-cobalt-blue tabular-nums">04</span>
+              <span class="font-label text-label-sm text-muted uppercase">STEP FOUR</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Generate &amp; email everyone</h3>
+            <p class="text-body-sm text-muted">Send personalised PDFs to all 500+ recipients at once.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- BY THE NUMBERS STATS ROW -->
+    <section class="max-w-[1328px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl border-t border-outline-variant">
+      <div class="flex items-center gap-2 mb-gutter-lg">
+        <span class="w-2.5 h-2.5 bg-warm-orange rounded-sm inline-block" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-muted uppercase tracking-wider">By the numbers</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <div class="flex flex-col gap-2 pr-gutter-md lg:border-r lg:border-dashed lg:border-outline">
+          <span class="font-headline text-display-lg text-on-surface tabular-nums">500+</span>
+          <span class="text-body-md text-muted">certificates in one batch</span>
+        </div>
+        <div class="flex flex-col gap-2 pr-gutter-md lg:border-r lg:border-dashed lg:border-outline">
+          <span class="font-headline text-display-lg text-cobalt-blue tabular-nums">4 steps</span>
+          <span class="text-body-md text-muted">from blank template to sent inbox</span>
+        </div>
+        <div class="flex flex-col gap-2 pr-gutter-md lg:border-r lg:border-dashed lg:border-outline">
+          <span class="font-headline text-display-lg text-on-surface tabular-nums">100%</span>
+          <span class="text-body-md text-muted">verifiable via QR</span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="font-headline text-display-lg text-warm-orange tabular-nums">0</span>
+          <span class="text-body-md text-muted">manual edits</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="p-gutter-md md:p-gutter-lg max-w-[1328px] w-full mx-auto">
+      <div class="rounded-xl bg-secondary-container text-on-secondary-container border border-warm-orange/25 p-gutter-lg md:p-gutter-xl">
+        <div class="flex items-center gap-2 mb-gutter-md">
+          <span class="w-2.5 h-2.5 bg-warm-orange rounded-sm inline-block" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-on-secondary-container uppercase tracking-wider">Features</span>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pb-gutter-xl border-b border-warm-orange/25 mb-gutter-xl">
+          <h2 class="font-headline text-display-lg-mobile md:text-display-lg text-on-secondary-container flex flex-wrap items-center gap-3">
+            <span>Our</span>
+            <span class="material-symbols-outlined text-[56px] md:text-[72px] text-warm-orange" aria-hidden="true">auto_awesome</span>
+            <span>Features</span>
+          </h2>
+          <p class="text-body-md text-on-secondary-container max-w-md text-pretty">
+            Built for student organisers, workshop hosts, and bootcamp teams who need fast, verifiable credentials without design bottlenecks.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+          <article class="rounded-xl bg-surface border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+            <span class="material-symbols-outlined text-[28px] text-warm-orange" aria-hidden="true">table_view</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">Smart CSV import</h3>
+            <p class="text-body-md text-muted">Drop in CSV or Excel sheets with any column order; AI detects names, emails, and tracks automatically.</p>
+          </article>
+
+          <article class="rounded-xl bg-surface border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+            <span class="material-symbols-outlined text-[28px] text-hot-pink" aria-hidden="true">edit_note</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">Natural-language editing</h3>
+            <p class="text-body-md text-muted">Type “make winner names uppercase and warm orange” to style hundreds of certificates in one go.</p>
+          </article>
+
+          <article class="rounded-xl bg-surface border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+            <span class="material-symbols-outlined text-[28px] text-cobalt-blue" aria-hidden="true">auto_awesome</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">AI-personalised text</h3>
+            <p class="text-body-md text-muted">Tailor role titles, project mentions, and congratulatory lines for every single recipient.</p>
+          </article>
+
+          <article class="rounded-xl bg-surface border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-transform duration-card-lift ease-card-lift hover:-translate-y-1">
+            <span class="material-symbols-outlined text-[28px] text-warm-orange" aria-hidden="true">send</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">Bulk email delivery</h3>
+            <p class="text-body-md text-muted">Dispatch personalised PDFs straight to recipient inboxes with real-time delivery status.</p>
+          </article>
+
+          <article class="rounded-xl bg-surface border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 md:col-span-2 lg:col-span-2">
+            <span class="material-symbols-outlined text-[28px] text-hot-pink" aria-hidden="true">qr_code_2</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">QR verification</h3>
+            <p class="text-body-md text-muted">Every generated certificate embeds a unique QR code linked to a public verification record so recruiters and universities can confirm authenticity in seconds.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER WITH HAND-LETTERED SIGN-OFF -->
+    <footer class="max-w-[1328px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl mt-auto">
+      <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col md:flex-row items-start md:items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-2">
+          <span class="font-script text-script-xl-mobile md:text-script-xl text-cobalt-blue leading-none">certify it.</span>
+          <p class="text-body-sm text-muted">Certify_AI · Bulk certificates with QR verification.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
+          <a href="#how-it-works" class="font-label text-label-md text-on-surface hover:text-cobalt-blue">How it works</a>
+          <a href="#features" class="font-label text-label-md text-on-surface hover:text-cobalt-blue">Features</a>
+          <a href="/verify" class="font-label text-label-md text-on-surface hover:text-cobalt-blue">Verify</a>
+          <a href="/docs" class="font-label text-label-md text-on-surface hover:text-cobalt-blue">Docs</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>
+

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify_AI — Template Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/static/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+<!-- The whole editor is one form: every input with a "name" is sent to FastAPI's /save -->
+<form id="certForm" class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <aside class="w-full lg:w-60 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-lg">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-sm bg-warm-orange inline-block" aria-hidden="true"></span>
+        <span class="font-headline text-headline-sm text-on-surface">Certify_AI</span>
+      </a>
+
+      <nav class="flex lg:flex-col gap-1.5 overflow-x-auto" aria-label="Dashboard">
+        <a href="/app" class="flex items-center gap-3 rounded-full bg-ink-black text-on-ink-black px-4 py-2.5 font-label text-label-lg shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+          <span>Templates</span>
+        </a>
+        <a href="/import" class="flex items-center gap-3 rounded-full text-on-surface hover:bg-surface-container px-4 py-2.5 font-label text-label-lg shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+          <span>Recipients</span>
+          <span class="ml-auto text-label-sm text-muted">soon</span>
+        </a>
+        <span class="flex items-center gap-3 rounded-full text-muted px-4 py-2.5 font-label text-label-lg shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          <span>Sent</span>
+          <span class="ml-auto text-label-sm">soon</span>
+        </span>
+        <a href="/verify" class="flex items-center gap-3 rounded-full text-on-surface hover:bg-surface-container px-4 py-2.5 font-label text-label-lg shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+          <span>Verify</span>
+          <span class="ml-auto text-label-sm text-muted">soon</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Shows the chosen CSV file -->
+    <div class="hidden lg:flex flex-col gap-2 rounded-md bg-surface border border-outline-variant p-gutter-md">
+      <span class="font-label text-label-md text-muted">Recipient list</span>
+      <span id="csvName" class="font-headline text-headline-sm text-on-surface break-all">No CSV yet</span>
+      <span class="text-body-sm text-muted">Names are read from the first column</span>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top bar -->
+    <header class="border-b border-outline-variant bg-surface px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h1 class="font-headline text-headline-md text-on-surface">Template Field Editor</h1>
+        <span id="templateSize" class="rounded-full bg-primary-container text-on-primary-container px-3 py-1 font-label text-label-md">No template</span>
+      </div>
+      <button type="submit" id="submitBtn" class="inline-flex items-center justify-center gap-2 rounded-full bg-warm-orange text-on-warm-orange px-5 py-2.5 font-label text-label-lg whitespace-nowrap transition-transform duration-state-change hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-wait disabled:hover:translate-y-0">
+        Generate Certificates ↗
+      </button>
+    </header>
+
+    <div class="flex-1 grid grid-cols-1 xl:grid-cols-12">
+
+      <!-- ===== CANVAS: template preview, click to place the name ===== -->
+      <main class="xl:col-span-8 bg-surface-container-low p-gutter-lg md:p-gutter-xl flex flex-col items-center justify-center gap-gutter-md relative">
+
+        <!-- Error box: hidden until app.js shows a message -->
+        <div id="errorBox" hidden class="w-full max-w-[740px] rounded-md border border-error bg-[#FDECEA] text-error px-4 py-3 text-body-md"></div>
+
+        <!-- Shown before a template is uploaded -->
+        <label id="placeholder" for="templateInput" class="w-full max-w-[740px] aspect-[1.414] rounded-xl border-2 border-dashed border-outline bg-surface flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-cobalt-blue">
+          <span class="material-symbols-outlined text-[40px] text-cobalt-blue" aria-hidden="true">upload_file</span>
+          <span class="font-headline text-headline-sm">Upload your certificate template</span>
+          <span class="text-body-sm text-muted">JPG, PNG, GIF, BMP or WebP · up to 10 MB</span>
+        </label>
+
+        <!-- The template itself, with a dot where the name will go -->
+        <div id="previewBox" hidden class="relative inline-block rounded-xl border-2 border-ink-black overflow-hidden shadow-sm">
+          <img id="preview" alt="Certificate template preview" class="block max-w-full max-h-[70vh] cursor-crosshair">
+          <div id="marker" hidden class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+            <span class="block w-4 h-4 rounded-full bg-cobalt-blue border-2 border-white shadow"></span>
+            <span class="absolute left-1/2 -translate-x-1/2 -top-7 whitespace-nowrap rounded-full bg-cobalt-blue text-on-cobalt-blue px-2.5 py-0.5 font-label text-label-sm">{name}</span>
+          </div>
+        </div>
+
+        <!-- Guide character -->
+        <div class="xl:absolute xl:bottom-6 xl:right-6 flex items-end gap-3 max-w-xs">
+          <div class="rounded-xl bg-surface border border-outline-variant px-4 py-3 shadow-sm">
+            <p id="tipText" class="font-script text-script-md text-cobalt-blue leading-tight">“Upload a template to get started!”</p>
+          </div>
+          <img src="/static/img/mascot-pointing.png" alt="Guide character pointing helpfully" class="w-20 h-20 rounded-xl object-cover border border-outline-variant shrink-0">
+        </div>
+      </main>
+
+      <!-- ===== RIGHT PANEL: files and text settings ===== -->
+      <aside class="xl:col-span-4 bg-surface border-t xl:border-t-0 xl:border-l border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between pb-gutter-md border-b border-outline-variant">
+          <h2 class="font-headline text-headline-sm text-on-surface">Field Controls</h2>
+          <span class="rounded-full bg-secondary-container text-on-secondary-container px-2.5 py-0.5 font-label text-label-sm">{name}</span>
+        </div>
+
+        <!-- Files -->
+        <div class="flex flex-col gap-2">
+          <label for="templateInput" class="font-label text-label-md">Template image</label>
+          <input type="file" id="templateInput" name="template" accept="image/*" required
+                 class="text-body-sm file:mr-3 file:rounded-full file:border-0 file:bg-primary-container file:px-4 file:py-2 file:font-label file:text-label-md file:text-on-primary-container">
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="csvInput" class="font-label text-label-md">Names (CSV file)</label>
+          <input type="file" id="csvInput" name="csv" accept=".csv" required
+                 class="text-body-sm file:mr-3 file:rounded-full file:border-0 file:bg-primary-container file:px-4 file:py-2 file:font-label file:text-label-md file:text-on-primary-container">
+        </div>
+
+        <!-- Font -->
+        <div class="flex flex-col gap-2">
+          <label for="font" class="font-label text-label-md">Font Family</label>
+          <select id="font" name="font" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 text-body-md focus:border-cobalt-blue focus:ring-2 focus:ring-primary-container">
+            <option value="Times New Roman" selected>Times New Roman</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Great Vibes">Great Vibes</option>
+            <option value="Alex Brush">Alex Brush</option>
+            <option value="Allura">Allura</option>
+            <option value="Dancing Script">Dancing Script</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Cinzel">Cinzel</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Trebuchet MS">Trebuchet MS</option>
+            <option value="Impact">Impact</option>
+            <option value="Noto Sans Devanagari">Noto Sans Devanagari (मराठी / हिंदी)</option>
+          </select>
+        </div>
+
+        <!-- Font size -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="fontSize" class="font-label text-label-md">Font Size</label>
+            <span id="sizeValue" class="font-label text-label-md text-cobalt-blue tabular-nums">40 pt</span>
+          </div>
+          <input id="fontSize" name="fontSize" type="range" min="8" max="200" value="40" class="w-full accent-cobalt-blue">
+        </div>
+
+        <!-- Bold / italic -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md">Style</span>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-center gap-2 rounded-DEFAULT border border-outline-variant py-2 font-label text-label-md cursor-pointer has-[:checked]:border-cobalt-blue has-[:checked]:bg-primary-container">
+              <input type="checkbox" name="bold" value="true" class="rounded text-cobalt-blue"> <b>Bold</b>
+            </label>
+            <label class="flex items-center justify-center gap-2 rounded-DEFAULT border border-outline-variant py-2 font-label text-label-md cursor-pointer has-[:checked]:border-cobalt-blue has-[:checked]:bg-primary-container">
+              <input type="checkbox" name="italic" value="true" class="rounded text-cobalt-blue"> <i>Italic</i>
+            </label>
+          </div>
+        </div>
+
+        <!-- Colour: quick swatches + a full colour picker -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md">Text Color</span>
+          <div class="flex items-center gap-3">
+            <button type="button" data-color="#000000" aria-label="Black" class="swatch w-9 h-9 rounded-full bg-black border border-outline-variant"></button>
+            <button type="button" data-color="#1F3FD1" aria-label="Cobalt blue" class="swatch w-9 h-9 rounded-full bg-cobalt-blue border border-outline-variant"></button>
+            <button type="button" data-color="#B8860B" aria-label="Gold" class="swatch w-9 h-9 rounded-full bg-[#B8860B] border border-outline-variant"></button>
+            <button type="button" data-color="#800000" aria-label="Maroon" class="swatch w-9 h-9 rounded-full bg-[#800000] border border-outline-variant"></button>
+            <input type="color" id="fontColor" name="fontColor" value="#000000" aria-label="Custom colour" class="w-9 h-9 rounded-full cursor-pointer border border-outline-variant">
+          </div>
+        </div>
+
+        <!-- Position chosen by clicking the template (filled in by app.js) -->
+        <input type="hidden" id="nameX" name="nameX">
+        <input type="hidden" id="nameY" name="nameY">
+        <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between">
+          <span class="font-label text-label-md">Name position</span>
+          <span id="positionText" class="text-body-sm text-muted tabular-nums">click the template</span>
+        </div>
+
+        <!-- Coming in Phase 1 -->
+        <div class="mt-auto rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-2 opacity-70">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md">AI Name Formatting</span>
+            <span class="rounded-full bg-surface-container-high px-2.5 py-0.5 font-label text-label-sm">Coming soon</span>
+          </div>
+          <p class="text-body-sm text-muted">Automatically fixes ALL CAPS or lowercase names from your spreadsheet.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</form>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
