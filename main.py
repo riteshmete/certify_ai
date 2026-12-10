@@ -1,13 +1,13 @@
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+
+# Serve everything inside the "static" folder at /static/...
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/")
 def home():
-    return {"message": "Certify is running"}
-
-
-@app.get("/hello/{name}")
-def hello(name: str, times: int = 1):
-    return {"greeting": f"Hello {name}! " * times}
+    return FileResponse("static/index.html")

@@ -1,0 +1,138 @@
+/* Make the "hidden" attribute always win over display rules below */
+[hidden] {
+    display: none !important;
+}
+
+/* Page */
+body {
+    font-family: system-ui, Arial, sans-serif;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+    background: #f5f5f7;
+    color: #222;
+}
+
+h1 {
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    margin-top: 0;
+    color: #666;
+}
+
+/* Two columns: settings on the left, preview on the right */
+.layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Form fields */
+label {
+    display: block;
+    margin-bottom: 14px;
+    font-weight: 600;
+}
+
+label input,
+label select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    font-weight: normal;
+}
+
+.row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+label.inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+label.inline input {
+    display: inline;
+    width: auto;
+    margin: 0;
+}
+
+input[type="number"],
+select {
+    box-sizing: border-box;   /* keep padding inside the 100% width */
+    padding: 6px;
+}
+
+input[type="color"] {
+    width: 40px;
+    height: 28px;
+    padding: 0;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #93a3c2;
+    cursor: wait;
+}
+
+/* Preview: the marker is positioned relative to this box */
+.preview {
+    position: relative;
+    display: inline-block;
+}
+
+.preview img {
+    display: block;
+    max-width: 100%;
+    cursor: crosshair;
+}
+
+.marker {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;   /* centre the dot on the click point */
+    border-radius: 50%;
+    background: red;
+    border: 2px solid white;
+    pointer-events: none;    /* clicks pass through the dot to the image */
+}
+
+/* Error message */
+.error {
+    background: #fde8e8;
+    color: #b42318;
+    border: 1px solid #f5c2c2;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+/* Stack the columns on small screens */
+@media (max-width: 800px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}

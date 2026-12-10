@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certify – Bulk Certificate Generator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <h1>Certify</h1>
+    <p class="subtitle">Generate certificates in bulk from one template and a CSV of names.</p>
+
+    <!-- Error box: hidden until app.js shows a message -->
+    <div id="errorBox" class="error" hidden></div>
+
+    <form id="certForm">
+        <div class="layout">
+
+            <!-- Left: settings. Each "name" must match a parameter in FastAPI's /save -->
+            <div class="panel">
+                <label>Template image
+                    <input type="file" id="templateInput" name="template" accept="image/*" required>
+                </label>
+
+                <label>Names (CSV file)
+                    <input type="file" name="csv" accept=".csv" required>
+                </label>
+
+                <label>Font
+                    <select name="font">
+                        <option value="Times New Roman" selected>Times New Roman</option>
+                        <option value="Arial">Arial</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Great Vibes">Great Vibes</option>
+                        <option value="Alex Brush">Alex Brush</option>
+                        <option value="Allura">Allura</option>
+                        <option value="Dancing Script">Dancing Script</option>
+                        <option value="Playfair Display">Playfair Display</option>
+                        <option value="Cinzel">Cinzel</option>
+                        <option value="Montserrat">Montserrat</option>
+                        <option value="Courier New">Courier New</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="Trebuchet MS">Trebuchet MS</option>
+                        <option value="Impact">Impact</option>
+                        <option value="Noto Sans Devanagari">Noto Sans Devanagari (मराठी / हिंदी)</option>
+                    </select>
+                </label>
+
+                <label>Font size
+                    <input type="number" name="fontSize" value="40" min="1" max="200" required>
+                </label>
+
+                <div class="row">
+                    <label class="inline"><input type="checkbox" name="bold" value="true"> Bold</label>
+                    <label class="inline"><input type="checkbox" name="italic" value="true"> Italic</label>
+                    <label class="inline">Colour <input type="color" name="fontColor" value="#000000"></label>
+                </div>
+
+                <!-- Filled in by app.js when you click on the image -->
+                <input type="hidden" id="nameX" name="nameX">
+                <input type="hidden" id="nameY" name="nameY">
+                <p>Name position: <strong id="positionText">click on the image</strong></p>
+
+                <button type="submit" id="submitBtn">Generate Certificates</button>
+            </div>
+
+            <!-- Right: preview. Click on the image to choose where the name goes -->
+            <div class="panel">
+                <div class="preview">
+                    <img id="preview" alt="Upload a template to see it here" hidden>
+                    <div id="marker" class="marker" hidden></div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
