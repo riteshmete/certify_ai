@@ -1,0 +1,35 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Secrets (API keys, email passwords) - NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Database (Phase 3 - verification)
+*.db
+*.sqlite3
+
+# Generated certificates and temp output
+output/
+temp/
+*.zip
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
