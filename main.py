@@ -1,11 +1,18 @@
+import logging
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
+from recipients import read_names
+from certificates import build_zip
+from renderer import TextStyle, check_font_supports_names
 from validation import InvalidInputError, validate_csv, validate_settings, validate_template
+
+logging.basicConfig(level=logging.INFO)   # show our log messages in the terminal
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -41,6 +48,14 @@ async def handle_bad_form(request: Request, error: RequestValidationError):
     else:
         message = f"{FIELD_LABELS.get(field, field)} has an invalid value."
     return PlainTextResponse(message, status_code=400)
+
+
+@app.exception_handler(Exception)
+async def handle_unexpected(request: Request, error: Exception):
+    # Anything we didn't expect: log the details for us, show a short message to the user
+    logging.getLogger("certify").exception("Unexpected error")
+    return PlainTextResponse("Something went wrong while generating certificates. Please try again.",
+                             status_code=500)
 
 
 # ---------- Pages ----------
@@ -84,15 +99,17 @@ async def save(
     width, height = validate_template(template.filename, template.content_type, template_bytes)
     validate_csv(csv_file.filename, csv_file.content_type, csv_bytes)
     validate_settings(font, font_size, name_x, name_y, font_color, width, height)
+    names = read_names(csv_bytes)
 
-    # Everything is valid. (Step 6 will draw certificates here; for now, report what we got.)
-    return {
-        "template": {"filename": template.filename, "width": width, "height": height, "size_bytes": len(template_bytes)},
-        "csv": {"filename": csv_file.filename, "type": csv_file.content_type, "size_bytes": len(csv_bytes)},
-        "font": font,
-        "font_size": font_size,
-        "position": {"x": name_x, "y": name_y},
-        "font_color": font_color,
-        "bold": bold,
-        "italic": italic,
-    }
+    style = TextStyle(font=font.strip(), size=font_size, color=font_color, bold=bold, italic=italic)
+    check_font_supports_names(style.font, names)
+
+    # Drawing 500 images keeps the CPU busy for a while. run_in_threadpool runs it on a
+    # worker thread, so the server can still answer other requests meanwhile.
+    zip_bytes = await run_in_threadpool(build_zip, template_bytes, names, name_x, name_y, style)
+
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=certificates.zip"},
+    )
